@@ -10,6 +10,7 @@
  */
 import { afterEach, describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import StoryScrollyPage from '../app/components/storytime/StoryScrollyPage.vue'
 import type { StoryScene } from '../app/types/storytime/scenes'
 
@@ -79,7 +80,7 @@ describe('StoryScrollyPage tracking attributes', () => {
       .toBe('Join the mailing list')
   })
 
-  it('passes responsive jump alignment to the controls chrome', () => {
+  it('passes responsive jump alignment to the controls chrome', async () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 834 })
 
     const wrapper = mount(StoryScrollyPage, {
@@ -107,12 +108,14 @@ describe('StoryScrollyPage tracking attributes', () => {
     })
 
     const actionBar = wrapper.get('[data-testid="bottom-action-bar"]')
+    // the width arrives on mount (it starts at 0 so hydration matches the server)
+    await nextTick()
     expect(actionBar.attributes('data-jump-align')).toBe('end')
     expect(actionBar.attributes('data-jump-end-offset-px')).toBe('96')
     expect(actionBar.attributes('data-jump-target')).toBe('card')
   })
 
-  it('switches to viewport-stack card mode through generic responsive metadata', () => {
+  it('switches to viewport-stack card mode through generic responsive metadata', async () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 900 })
 
     const wrapper = mount(StoryScrollyPage, {
@@ -143,6 +146,8 @@ describe('StoryScrollyPage tracking attributes', () => {
     })
 
     const scrolly = wrapper.get('#scrolly')
+    // the width arrives on mount (it starts at 0 so hydration matches the server)
+    await nextTick()
     expect(scrolly.attributes('data-au-card-mode')).toBe('viewport-stack')
     expect(scrolly.attributes('data-au-force-viewport-card-stack')).toBe('true')
   })
