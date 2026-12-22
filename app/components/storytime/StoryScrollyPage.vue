@@ -54,7 +54,12 @@ const props = withDefaults(defineProps<{
 
 const scrollyRootRef = ref<HTMLElement | null>(null)
 const stepsRootRef = ref<HTMLElement | null>(null)
-const viewportWidth = ref(typeof window === 'undefined' ? 0 : window.innerWidth)
+// Starts at 0 on the server and in the browser alike, so the first client render matches the
+// server HTML; onMounted then sets the real width. (Starting at window.innerWidth made the
+// browser's first render already resolve responsive card modes, Vue does not correct attribute
+// mismatches after hydration in production, and #scrolly kept the server's data-au-card-mode, so
+// responsiveCardMode never reached the CSS on Edge until the mode changed again.)
+const viewportWidth = ref(0)
 const activeSceneProgress = ref(0)
 
 const effectivePanelScroll = computed(() => !!props.panelScroll)
